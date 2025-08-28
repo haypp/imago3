@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Feedback Form</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        .error {
+            color: #d32f2f;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .success {
+            color: #388e3c;
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .feedback-list {
+            margin-top: 40px;
+        }
+        
+        .feedback-item {
+            background-color: #f9f9f9;
+            border-left: 4px solid #4CAF50;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        
+        .feedback-name {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .feedback-email {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .feedback-comment {
+            margin: 10px 0;
+            color: #444;
+        }
+        
+        .feedback-timestamp {
+            font-size: 12px;
+            color: #888;
+            text-align: right;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Product Feedback Form</h1>
+        
+        <form id="feedbackForm">
+            <div class="form-group">
+                <label for="name">Name *</label>
+                <input type="text" id="name" name="name" required>
+                <div id="nameError" class="error"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email" id="email" name="email" required>
+                <div id="emailError" class="error"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="comment">Comment *</label>
+                <textarea id="comment" name="comment" required></textarea>
+                <div id="commentError" class="error"></div>
+            </div>
+            
+            <button type="submit">Submit Feedback</button>
+        </form>
+        
+        <div id="message"></div>
+        
+        <div class="feedback-list">
+            <h2>Submitted Feedback</h2>
+            <div id="feedbackList">
+                <div class="loading">Loading feedback...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const feedbackForm = document.getElementById('feedbackForm');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const commentInput = document.getElementById('comment');
+        const messageDiv = document.getElementById('message');
+        const feedbackListDiv = document.getElementById('feedbackList');
+        
+        const nameError = document.getElementById('nameError');
+        const emailError = document.getElementById('emailError');
+        const commentError = document.getElementById('commentError');
+        
+        feedbackForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            clearErrors();
+            
+            if (validateForm()) {
+                submitFeedback();
+            }
+        });
+        
+        function clearErrors() {
+            nameError.textContent = '';
+            emailError.textContent = '';
+            commentError.textContent = '';
+            messageDiv.innerHTML = '';
+        }
+        
+        function validateForm() {
+            let isValid = true;
+            
+            const name = nameInput.value.trim();
+            if (name === '') {
+                nameError.textContent = 'Name is required';
+                isValid = false;
+            } else if (name.length > 100) {
+                nameError.textContent = 'Name must be less than 100 characters';
+                isValid = false;
+            }
+            
+            const email = emailInput.value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (email === '') {
+                emailError.textContent = 'Email is required';
+                isValid = false;
+            } else if (!emailRegex.test(email)) {
+                emailError.textContent = 'Please enter a valid email address';
+                isValid = false;
+            } else if (email.length > 255) {
+                emailError.textContent = 'Email must be less than 255 characters';
+                isValid = false;
+            }
+            
+            const comment = commentInput.value.trim();
+            if (comment === '') {
+                commentError.textContent = 'Comment is required';
+                isValid = false;
+            } else if (comment.length > 1000) {
+                commentError.textContent = 'Comment must be less than 1000 characters';
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+        
+        function submitFeedback() {
+            const feedbackData = {
+                name: nameInput.value.trim(),
+                email: emailInput.value.trim(),
+                comment: commentInput.value.trim()
+            };
+            
+            messageDiv.innerHTML = '<div class="loading">Submitting feedback...</div>';
+            
+            fetch('submit_feedback.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(feedbackData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    messageDiv.innerHTML = '<div class="success">' + data.message + '</div>';
+                    
+                    feedbackForm.reset();
+                    
+                    loadFeedback();
+                } else {
+                    messageDiv.innerHTML = '<div class="error">Error: ' + data.error + '</div>';
+                }
+            })
+            .catch(error => {
+                messageDiv.innerHTML = '<div class="error">Error submitting feedback: ' + error.message + '</div>';
+            });
+        }
+        
+        function loadFeedback() {
+            feedbackListDiv.innerHTML = '<div class="loading">Loading feedback...</div>';
+            
+            fetch('get_feedback.php')
+            .then(response => response.json())
+            .then(feedbackData => {
+                if (Array.isArray(feedbackData) && feedbackData.length > 0) {
+                    displayFeedback(feedbackData);
+                } else {
+                    feedbackListDiv.innerHTML = '<p>No feedback submitted yet.</p>';
+                }
+            })
+            .catch(error => {
+                feedbackListDiv.innerHTML = '<div class="error">Error loading feedback: ' + error.message + '</div>';
+            });
+        }
+        
+        function displayFeedback(feedbackData) {
+            feedbackData.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            let feedbackHTML = '';
+            feedbackData.forEach(feedback => {
+                feedbackHTML += `
+                    <div class="feedback-item">
+                        <div class="feedback-name">${escapeHtml(feedback.name)}</div>
+                        <div class="feedback-email">${escapeHtml(feedback.email)}</div>
+                        <div class="feedback-comment">${escapeHtml(feedback.comment)}</div>
+                        <div class="feedback-timestamp">${formatDate(feedback.timestamp)}</div>
+                    </div>
+                `;
+            });
+            
+            feedbackListDiv.innerHTML = feedbackHTML;
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString();
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFeedback();
+        });
+    </script>
+</body>
+</html>
